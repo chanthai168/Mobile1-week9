@@ -6,6 +6,8 @@ import 'welcome/welcome_screen.dart';
 import 'questions/question_screen.dart';
 import 'result/result_screen.dart';
 
+enum SCREEN {WELCOME,QUESTION,RESULT}
+
 class QuizApp extends StatefulWidget {
   final QuizService quizService;
 
@@ -16,12 +18,12 @@ class QuizApp extends StatefulWidget {
 }
 
 class _QuizAppState extends State<QuizApp> {
-  String _currentScreen = 'welcome';
+  SCREEN _currentScreen = SCREEN.WELCOME;
   int _currentQuestionIndex = 0;
 
   void onStartPressed() {
     setState(() {
-      _currentScreen = 'question';
+      _currentScreen = SCREEN.QUESTION;
       _currentQuestionIndex = 0; 
     });
   }
@@ -33,14 +35,14 @@ class _QuizAppState extends State<QuizApp> {
       if (_currentQuestionIndex < widget.quizService.quiz.questions.length - 1) {
         _currentQuestionIndex++;
       } else {
-        _currentScreen = 'result';
+        _currentScreen = SCREEN.RESULT;
       }
     });
   }
 
   void onReStartPressed() {
     setState(() {
-      _currentScreen = 'welcome';
+      _currentScreen = SCREEN.WELCOME;
       _currentQuestionIndex = 0; 
     });
     widget.quizService.reset();
@@ -50,24 +52,25 @@ class _QuizAppState extends State<QuizApp> {
   Widget build(BuildContext context) {
     Widget activeScreen;
 
-    if (_currentScreen == 'welcome') {
-      activeScreen = WelcomeScreen(
-        title: widget.quizService.quiz.title,
-        onStartPresssed: onStartPressed, 
-      );
-    } else if (_currentScreen == 'question') {
-      activeScreen = QuestionScreen(
-        onAnswerSelected: onAnswerSelected,
-        question: widget.quizService.quiz.questions[_currentQuestionIndex]
-      );
-    } else {
-      activeScreen = ResultScreen(
-        onReStartPressed: onReStartPressed,
-        score: widget.quizService.score,
-        total: widget.quizService.quiz.questions.length,
-      );
+    switch(_currentScreen){
+      case SCREEN.WELCOME:
+        activeScreen = WelcomeScreen(
+          title: widget.quizService.quiz.title,
+          onStartPresssed: onStartPressed, 
+        );
+      case SCREEN.QUESTION: 
+        activeScreen = QuestionScreen(
+          onAnswerSelected: onAnswerSelected,
+          question: widget.quizService.quiz.questions[_currentQuestionIndex]
+        );
+      case SCREEN.RESULT:
+        activeScreen = ResultScreen(
+          onReStartPressed: onReStartPressed,
+          score: widget.quizService.score,
+          total: widget.quizService.quiz.questions.length,
+        );
     }
-
+  
     return MaterialApp(
       home: Scaffold(
         backgroundColor: AppTheme.primaryColor,

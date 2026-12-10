@@ -6,6 +6,7 @@ class QuestionScreen extends StatelessWidget {
   const QuestionScreen({super.key, required this.onAnswerSelected,required this.question});
 
   final ValueChanged<String> onAnswerSelected;
+  // equivelant to void Function(String value)
 
   @override
   Widget build(BuildContext context) {
@@ -24,15 +25,27 @@ class QuestionScreen extends StatelessWidget {
           ),
           const SizedBox(height: 30),
 
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: question.possibleAnswers.map((answer) {
-              return QuestionButton(
-                answer,
-                onTap: () => onAnswerSelected(answer),
-              );
-            }).toList(), 
-          )
+          Expanded(
+            child: ListView.builder(
+              itemCount: question.possibleAnswers.length,
+              itemBuilder: (context,index){
+                return ListTile(
+                  title: Text(question.possibleAnswers[index]),
+                  onTap: ()=> onAnswerSelected(question.possibleAnswers[index]),
+                );
+              },
+            ),
+          ),
+
+          // Column(
+          //   crossAxisAlignment: CrossAxisAlignment.stretch,
+          //   children: question.possibleAnswers.map((answer) {
+          //     return QuestionButton(
+          //       answer,
+          //       onTap: () => onAnswerSelected(answer),
+          //     );
+          //   }).toList(), 
+          // )
         ],
       ),
     );
@@ -43,7 +56,7 @@ class QuestionButton extends StatelessWidget {
   const QuestionButton(this.title, {super.key, required this.onTap});
 
   final String title;
-  final void Function() onTap;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
